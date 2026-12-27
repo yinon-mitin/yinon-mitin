@@ -2,10 +2,8 @@
 import math
 import random
 from dataclasses import dataclass
-from base64 import b64encode
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 from session import PALETTE, PROMPT, SESSION, TITLE, Step, line_text, plain_text
 
@@ -157,35 +155,20 @@ def render_svg(session: list[Step], timeline: Timeline) -> str:
     )
 
 
-# simple-icons dropped the LinkedIn logo, so shields.io gets it as a data URI.
-LINKEDIN_LOGO = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" '
-    'd="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67'
-    'H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28z'
-    'M5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56'
-    'v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45'
-    'c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>'
-)
-
-CONTACTS = [  # (label, colour, logo, link)
-    ("LinkedIn", "0A66C2",
-     "data:image/svg+xml;base64," + b64encode(LINKEDIN_LOGO.encode()).decode(),
-     "https://www.linkedin.com/in/yinon-mitin/"),
-    ("Email", "EA4335", "gmail", "mailto:yinon.mitin@gmail.com"),
-    ("Telegram", "26A5E4", "telegram", "https://t.me/yinon_mitin"),
+# The badges are files in badges/, drawn in the style of shields.io. Loaded from
+# there they vanish from the page whenever that service is down.
+CONTACTS = [  # (label, link)
+    ("LinkedIn", "https://www.linkedin.com/in/yinon-mitin/"),
+    ("Email", "mailto:yinon.mitin@gmail.com"),
+    ("Telegram", "https://t.me/yinon_mitin"),
 ]
-
-
-def _badge(label: str, colour: str, logo: str) -> str:
-    return (f"https://img.shields.io/badge/{label}-{colour}?style=for-the-badge"
-            f"&amp;logo={quote(logo, safe='')}&amp;logoColor=white")
 
 
 def render_readme(session: list[Step]) -> str:
     alt = " | ".join(line.strip() for line in plain_text(session).splitlines() if line.strip())
     badges = "\n".join(
-        f'  <a href="{link}"><img src="{_badge(label, colour, logo)}" alt="{label}"></a>'
-        for label, colour, logo, link in CONTACTS
+        f'  <a href="{link}"><img src="badges/{label.lower()}.svg" alt="{label}"></a>'
+        for label, link in CONTACTS
     )
     return (
         f'<p align="center">\n  <img src="terminal.svg" width="100%" alt="{escape(alt)}">\n</p>\n\n'
